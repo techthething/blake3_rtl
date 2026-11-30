@@ -27,18 +27,24 @@ VERILOG_INCLUDE_DIRS:
 # slack afterwards:
 #   max clock = 1000 / (CLOCK_PERIOD - worst setup slack)   MHz
 #
-# History: the first run used 40 ns with the default area-first synthesis. The
-# compression round (12 chained 32-bit additions, ending at the 512 bits of
-# state_q) came out about 51 ns long, and timing repair could only shave it
-# slowly (WNS -11.9 -> -11.4 ns over 150 iterations), so it was stopped.
+# History:
+#  run 1: 40 ns, default area-first synthesis (AREA 0). Timing repair was still
+#         about 11.4 ns short after 1350 iterations and improving very slowly,
+#         so it was stopped. (Its starting WNS was not recorded.)
+#  run 2: 50 ns, DELAY 1 with SYNTH_ADDER_TYPE: CSA. Much worse: WNS -98.7 ns at
+#         the typical corner. The CSA mapping builds each 32-bit addition from
+#         ripple-carry blocks of sky130 full-adder cells (fa_1, ~0.43 ns per bit,
+#         carry passed cell to cell), and the compression round chains about
+#         8 dependent additions, so the round came out ~150 ns long.
+#  run 3: keep DELAY 1, but go back to the default adder mapping (YOSYS), which
+#         builds prefix adders: carries computed in a tree a few levels deep
+#         instead of rippling through 32 cells.
 CLOCK_PORT: clk
 CLOCK_PERIOD: 50
 
-# Synthesis: optimize for speed instead of the default smallest area, and map
-# additions to carry-select adders instead of ripple-carry. The critical path is
-# a chain of 32-bit adders, so adder speed dominates.
+# Synthesis: optimize for speed instead of the default smallest area. Additions
+# keep the default mapping (SYNTH_ADDER_TYPE: YOSYS, prefix adders).
 SYNTH_STRATEGY: DELAY 1
-SYNTH_ADDER_TYPE: CSA
 
 # Floorplan: size the block so standard cells fill 40% of the core area,
 # leaving room for routing (the design is wide: 512-bit datapaths).

@@ -42,9 +42,13 @@ VERILOG_INCLUDE_DIRS:
 #         tree synthesis, "No setup violations found" at 50 ns. It stopped at
 #         global routing instead: wires needed 101.8% of the routing capacity
 #         (met2 117%), with cells at 40% density.
-#  run 4: same, with cells at 25% density (more area for wires).
+#  run 4: same, with cells at 25% density. Flow complete; DRC, LVS, antenna all
+#         clean. Setup met at the typical corner (slowest path 33.7 ns, ~29.7
+#         MHz) and fast corner, but not at the slow corner (ss, 100 C, 1.6 V:
+#         slowest path 68.6 ns), so 481 paths failed there at 50 ns.
+#  run 5: 70 ns target so every corner, slow included, passes signoff.
 CLOCK_PORT: clk
-CLOCK_PERIOD: 50
+CLOCK_PERIOD: 70
 
 # Synthesis: optimize for speed instead of the default smallest area. Additions
 # keep the default mapping (SYNTH_ADDER_TYPE: YOSYS, prefix adders).

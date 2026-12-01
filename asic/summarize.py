@@ -45,6 +45,8 @@ groups = {
                                             "timing__setup_vio__count", "timing__hold_vio__count"],
     "Power (W)": ["power__total", "power__internal__total", "power__switching__total",
                   "power__leakage__total"],
+    "Electrical checks (slew, capacitance, fanout)": ["max_slew_violation", "max_cap_violation",
+                                                      "max_fanout_violation"],
     "Signoff checks": ["route__drc_errors", "magic__drc_error__count", "klayout__drc_error__count",
                        "design__lvs_error__count", "antenna__violating__nets", "design__xor_difference__count"],
 }
@@ -65,6 +67,12 @@ if period and typ:
     slack = float(m[typ[0]])
     print(f"Clock target {period} ns, typical-corner setup slack {slack:.2f} ns")
     print(f"=> slowest path {period - slack:.2f} ns, max clock about {1000 / (period - slack):.1f} MHz (typical corner)")
+print()
+print("Max clock per corner (from setup slack):")
+for k in sorted(m):
+    if k.startswith("timing__setup__ws__corner:nom_") and period:
+        sl = float(m[k])
+        print(f"  {k.split(':', 1)[1]:22s} slowest path {period - sl:6.2f} ns  ->  {1000 / (period - sl):5.1f} MHz")
 worst = m.get("timing__setup__ws")
 if period and worst is not None:
     w = float(worst)

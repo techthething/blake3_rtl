@@ -38,7 +38,11 @@ VERILOG_INCLUDE_DIRS:
 #         8 dependent additions, so the round came out ~150 ns long.
 #  run 3: keep DELAY 1, but go back to the default adder mapping (YOSYS), which
 #         builds prefix adders: carries computed in a tree a few levels deep
-#         instead of rippling through 32 cells.
+#         instead of rippling through 32 cells. Timing then closed: after clock
+#         tree synthesis, "No setup violations found" at 50 ns. It stopped at
+#         global routing instead: wires needed 101.8% of the routing capacity
+#         (met2 117%), with cells at 40% density.
+#  run 4: same, with cells at 25% density (more area for wires).
 CLOCK_PORT: clk
 CLOCK_PERIOD: 50
 
@@ -46,6 +50,8 @@ CLOCK_PERIOD: 50
 # keep the default mapping (SYNTH_ADDER_TYPE: YOSYS, prefix adders).
 SYNTH_STRATEGY: DELAY 1
 
-# Floorplan: size the block so standard cells fill 40% of the core area,
-# leaving room for routing (the design is wide: 512-bit datapaths).
-FP_CORE_UTIL: 40
+# Floorplan: size the block so standard cells fill 25% of the core area,
+# leaving room for routing. The design is wiring-heavy: 512-bit datapaths in
+# every direction, 1000+ edge pins, and timing repair adds ~14% more cells.
+# At 40% global routing ran out of space (run 3).
+FP_CORE_UTIL: 25
